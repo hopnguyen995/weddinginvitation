@@ -70,9 +70,9 @@ const SIDES = {
     party: { time: '16:00', weekday: 'THỨ SÁU', day: '11', month: 'THÁNG 12', year: '2026', lunar: '(Tức ngày 3 tháng 11 năm Bính\u00a0Ngọ)', start: '2026-12-11T16:00:00+07:00' },
     rite: { title: 'LỄ VU QUY', address: 'Tư\u00a0gia\u00a0nhà\u00a0gái', lead: 'Được cử hành vào\u00a0lúc', time: '09:00', weekday: 'THỨ BẢY', day: '12', month: 'THÁNG 12', year: '2026', lunar: '(Tức ngày 4 tháng 11 năm Bính\u00a0Ngọ)' },
     announce: ['TRÂN TRỌNG KÍNH MỜI TỚI DỰ BỮA TIỆC', 'THÂN MẬT CÙNG GIA ĐÌNH CHÚNG TÔI'],
-    venue: 'Trung Tâm Văn Hoá - Thể Thao, Xã Hát Môn, Hà Nội',
+    venue: 'Sân Bóng Hát Môn, Xã Hát Môn, Hà Nội',
     // Cách xuống dòng khi hiển thị: \u00a0 = dấu cách không ngắt dòng, \u2011 = gạch nối không ngắt
-    venueText: 'Trung\u00a0Tâm Văn\u00a0Hoá\u00a0\u2011\u00a0Thể\u00a0Thao, Xã\u00a0Hát\u00a0Môn, Hà\u00a0Nội',
+    venueText: 'Sân Bóng Hát Môn, Xã\u00a0Hát\u00a0Môn, Hà\u00a0Nội',
     geo: '21.1310049,105.6123048', // Sân Bóng Hát Môn — https://maps.app.goo.gl/wa8ekk6XwX6E29hE9
   },
 };

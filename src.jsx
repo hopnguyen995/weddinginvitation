@@ -73,7 +73,7 @@ const SIDES = {
     venue: 'Trung Tâm Văn Hoá - Thể Thao, Xã Hát Môn, Hà Nội',
     // Cách xuống dòng khi hiển thị: \u00a0 = dấu cách không ngắt dòng, \u2011 = gạch nối không ngắt
     venueText: 'Trung\u00a0Tâm Văn\u00a0Hoá\u00a0\u2011\u00a0Thể\u00a0Thao, Xã\u00a0Hát\u00a0Môn, Hà\u00a0Nội',
-    geo: '21.1280849,105.6159094', // https://maps.app.goo.gl/JbsvQxawdd8RDDKT6
+    geo: '21.1310049,105.6123048', // Sân Bóng Hát Môn — https://maps.app.goo.gl/wa8ekk6XwX6E29hE9
   },
 };
 

@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/nha-trai/:name*", "destination": "/nha-trai/index.html" },
     { "source": "/nha-gai/:name*", "destination": "/nha-gai/index.html" },
+    { "source": "/nha_gai_v1/:name*", "destination": "/nha_gai_v1/index.html" },
     { "source": "/:name*", "destination": "/nha-trai/index.html" }
   ]
 }

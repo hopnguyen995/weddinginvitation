@@ -33,6 +33,7 @@ export default defineConfig({
         groom: resolve(ROOT, 'nha-trai/index.html'), // thiệp nhà trai (/nha-trai/)
         bride: resolve(ROOT, 'nha-gai/index.html'), // thiệp nhà gái
         brideV1: resolve(ROOT, 'nha-gai-v1/index.html'), // thiệp nhà gái v1 (tiệc 17:00)
+        groomV1: resolve(ROOT, 'nha-trai-v1/index.html'), // thiệp nhà trai v1 (tiệc 17:00)
       },
     },
   },

@@ -8,6 +8,7 @@ import './style.css';
  *   /nha-trai/ hoặc link gốc (mặc định) → thiệp nhà trai
  *   ?side=bride hoặc /nha-gai/ → thiệp nhà gái (nên dùng /nha-gai/ để ảnh xem trước đúng)
  *   /nha-gai-v1/ → thiệp nhà gái, giờ tiệc 17:00 thay cho 16:00
+ *   /nha-trai-v1/ → thiệp nhà trai, giờ tiệc 17:00 thay cho 15:00
  * Kết hợp với tên khách: ?side=bride&to=Anh+Nam
  */
 /* Đọc tham số trên link, chấp nhận cả cách viết sai thường gặp:
@@ -29,14 +30,16 @@ const PATH = (() => {
     if (p.startsWith(base)) p = p.slice(base.length);
     const parts = p.split('/').map((x) => x.trim()).filter((x) => x && x !== 'index.html');
     const first = (parts[0] || '').toLowerCase();
-    const v1 = first === 'nha-gai-v1' || first === 'nha_gai_v1'; // nhận cả link cũ có dấu _
-    const bride = first === 'nha-gai' || v1;
-    if (bride || first === 'nha-trai') parts.shift();
+    const brideV1 = first === 'nha-gai-v1' || first === 'nha_gai_v1'; // nhận cả link cũ có dấu _
+    const groomV1 = first === 'nha-trai-v1';
+    const v1 = brideV1 || groomV1;
+    const bride = first === 'nha-gai' || brideV1;
+    if (bride || first === 'nha-trai' || groomV1) parts.shift();
     return { bride, variant: v1 ? 'v1' : '', name: parts.join(' ') };
   } catch { return { bride: false, variant: '', name: '' }; }
 })();
 
-/* Bản thiệp riêng: /nha-gai-v1/ → 'v1' (xem VARIANTS bên dưới) */
+/* Bản thiệp riêng: /nha-gai-v1/, /nha-trai-v1/ → 'v1' (xem VARIANTS bên dưới) */
 const VARIANT = (() => {
   try { return window.__VARIANT__ || PATH.variant; } catch { return ''; }
 })();
@@ -84,7 +87,8 @@ const SIDES = {
   },
 };
 
-/* Bản thiệp nhà gái v1 (/nha-gai-v1/): giống hệt nhà gái, chỉ đổi giờ tiệc 16:00 → 17:00 */
+/* Bản thiệp v1 (/nha-gai-v1/, /nha-trai-v1/): giống hệt bản gốc của mỗi bên,
+ * chỉ đổi giờ tiệc thành 17:00 (nhà gái 16:00 → 17:00, nhà trai 15:00 → 17:00) */
 const VARIANTS = {
   v1: {
     ceremony: { time: '17:00' },
@@ -93,7 +97,7 @@ const VARIANTS = {
 };
 const SIDE_DATA = (() => {
   const base = SIDES[SIDE];
-  const over = (SIDE === 'bride' && VARIANTS[VARIANT]) || {};
+  const over = VARIANTS[VARIANT] || {};
   const out = { ...base };
   for (const [k, v] of Object.entries(over)) out[k] = { ...base[k], ...v };
   return out;
@@ -158,6 +162,7 @@ const mapEmbed = `https://maps.google.com/maps?q=${VENUE_GEO}&z=16&output=embed`
  *   …/weddinginvitation/?Anh_Nam      (_ hoặc + thay cho dấu cách)
  *   …/nha-gai/?cô lan và gia đình     (thiệp nhà gái)
  *   …/nha-gai-v1/?cô lan và gia đình  (thiệp nhà gái, tiệc 17:00)
+ *   …/nha-trai-v1/?cô lan và gia đình (thiệp nhà trai, tiệc 17:00)
  *   ?to=Anh+Nam                       (cách cũ, vẫn dùng được)
  *   …/weddinginvitation/anh-nam       (không cần ?, - thay cho dấu cách)
  * Tên gõ toàn chữ thường sẽ tự viết hoa chữ cái đầu mỗi từ. */

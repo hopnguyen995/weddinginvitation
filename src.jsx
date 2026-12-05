@@ -185,6 +185,10 @@ const sendToSheet = (type, data) => {
   if (!SHEET_URL) return Promise.resolve();
   return fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ type, side: SIDE, ...data }) });
 };
+/* Lời chúc của mọi khách, đọc từ tab "Lời chúc" (cần Apps Script có doGet ?type=wishes) */
+const fetchWishes = () => SHEET_URL
+  ? fetch(`${SHEET_URL}?type=wishes`).then((r) => r.json()).then((d) => (Array.isArray(d && d.wishes) ? d.wishes : null)).catch(() => null)
+  : Promise.resolve(null);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const INK = 'rgb(107, 123, 79)', SAGE = 'rgb(135, 161, 114)', DARK = 'rgb(39, 46, 19)';
@@ -657,17 +661,25 @@ function Venue({ y }) {
 }
 
 function Guestbook() {
-  const [list, setList] = useState(() => load('wishes', []));
+  const [mine, setMine] = useState(() => load('wishes', [])); // lời chúc gửi từ máy này
+  const [remote, setRemote] = useState([]); // lời chúc của mọi người trên Google Sheet
   const [name, setName] = useState(GUEST);
   const [msg, setMsg] = useState('');
   const [suggest, setSuggest] = useState(null);
+  const refresh = () => fetchWishes().then((w) => { if (w) setRemote(w); });
+  useEffect(() => { refresh(); const id = setInterval(refresh, 60000); return () => clearInterval(id); }, []);
+  // Gộp: lời chúc trên Sheet + lời chúc của máy này chưa lên Sheet; mới nhất trước
+  const key = (w) => `${String(w.name).trim()}|${String(w.msg).trim()}`;
+  const onSheet = new Set(remote.map(key));
+  const list = [...remote, ...mine.filter((w) => !onSheet.has(key(w)))].sort((a, b) => (b.at || 0) - (a.at || 0));
   const fmt = (t) => { const d = new Date(t); const p = (x) => String(x).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
   const submit = (e) => {
     e.preventDefault();
     if (!name.trim() || !msg.trim()) return;
-    const next = [{ name: name.trim(), msg: msg.trim(), at: Date.now() }, ...list];
-    setList(next); save('wishes', next); setName(''); setMsg('');
-    sendToSheet('wish', { name: next[0].name, msg: next[0].msg }).catch(() => {});
+    const w = { name: name.trim(), msg: msg.trim(), at: Date.now() };
+    const next = [w, ...mine];
+    setMine(next); save('wishes', next); setName(''); setMsg('');
+    sendToSheet('wish', { name: w.name, msg: w.msg }).then(() => setTimeout(refresh, 1500)).catch(() => {});
   };
   const inp = { borderColor: INK, color: INK, backgroundColor: 'transparent' };
   return (
@@ -690,8 +702,8 @@ function Guestbook() {
           </div>
         </form>
         <div className="gb__list">
-          {list.length ? list.map((w) => (
-            <div key={w.at} className="gb__item" style={{ borderColor: 'rgba(107, 123, 79, 0.4)', backgroundColor: 'rgba(255, 255, 255, 0.6)' }}>
+          {list.length ? list.map((w, i) => (
+            <div key={`${w.at}-${i}`} className="gb__item" style={{ borderColor: 'rgba(107, 123, 79, 0.4)', backgroundColor: 'rgba(255, 255, 255, 0.6)' }}>
               <div className="gb__item-head"><span className="gb__item-name" style={{ color: INK }}>{w.name}</span><span className="gb__item-time">{fmt(w.at)}</span></div>
               <p className="gb__item-msg">{w.msg}</p>
             </div>
